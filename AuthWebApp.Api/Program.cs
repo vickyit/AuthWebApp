@@ -1,8 +1,10 @@
 
+using AuthWebApp.Api.Services;
 using AuthWebApp.Data;
 using AuthWebApp.Data.UserLogins;
 using AuthWebApp.Service.UserLogins;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -26,6 +28,9 @@ namespace AuthWebApp.Api
            option.UseSqlServer(connection));
 
             builder.Services.AddScoped<IUserLoginRepository, UserLoginRepository>();
+
+
+            builder.Services.AddSingleton<IEmailService, EmailService>();
 
             builder.Services.AddScoped<IUserLoginService, UserLoginService>();
 
@@ -87,6 +92,7 @@ namespace AuthWebApp.Api
                 app.MapOpenApi();
             }
 
+
             app.UseSwagger();
             app.UseSwaggerUI();
 
@@ -95,8 +101,26 @@ namespace AuthWebApp.Api
 
             app.UseAuthentication();
             app.UseAuthorization();
+            app.Use(async (context, next) =>
+            {
+                Console.WriteLine("request before next");
+                await next();
+                Console.WriteLine("response before next");
 
+
+
+            });
+
+            var logger = app.Services.GetRequiredService<ILogger<Program>>();
+            app.Use(async (context, next) =>
+            {
+                logger.LogWarning("Request path: {Path}", context.Request.Path);
+                await next();
+                logger.LogWarning("Response status: {Status}", context.Response.StatusCode);
+            });
             app.MapControllers();
+
+          
 
             app.Run();
         }

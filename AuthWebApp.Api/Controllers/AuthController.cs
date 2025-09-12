@@ -1,4 +1,5 @@
-﻿using AuthWebApp.Service.UserLogins;
+﻿using AuthWebApp.Api.Services;
+using AuthWebApp.Service.UserLogins;
 using AuthWebApp.Service.UserLogins.Dto;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -14,10 +15,33 @@ namespace AuthWebApp.Api.Controllers
     {
         private readonly IUserLoginService _userLoginService;
         private readonly IConfiguration _configuration;
-        public AuthController(IUserLoginService userLoginService, IConfiguration configuration)
+        private readonly IEmailService _emailService;
+        public AuthController(IUserLoginService userLoginService,
+            IConfiguration configuration,
+             IEmailService emailService)
         {
             _userLoginService = userLoginService;
             _configuration = configuration;
+            _emailService = emailService;
+        }
+
+        [HttpPost("send-mail")]
+        public async Task<IActionResult> SendMail(string to)
+        {
+            try
+            {
+                var subject = "Hello Code Donor";
+                var body = "Email Sened Classes  <b>Code Donor</b> ";
+
+                await _emailService.SendEmailAsync(to, subject, body);
+                return Ok("mail sended ");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+
+
         }
 
         [HttpPost("register")]
