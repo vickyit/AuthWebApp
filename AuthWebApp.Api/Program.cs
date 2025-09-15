@@ -1,4 +1,5 @@
 
+using AuthWebApp.Api.Middleware;
 using AuthWebApp.Api.Services;
 using AuthWebApp.Data;
 using AuthWebApp.Data.UserLogins;
@@ -91,35 +92,45 @@ namespace AuthWebApp.Api
             {
                 app.MapOpenApi();
             }
-
-
+            
             app.UseSwagger();
             app.UseSwaggerUI();
+
+            Console.WriteLine("Printed......");
+
+            app.UseMiddleware<MyMiddleware>();
+
+            app.Use( async( context, request) =>
+            {
+                Console.WriteLine("request 2 ......");
+
+
+                await request(context);
+
+                Console.WriteLine("response 2 ......");
+                
+
+            });
+
+           // app.Run();
+
+            app.Use(async (context, request) =>
+            {
+                Console.WriteLine("request 3 ......");
+                await request(context);
+
+                Console.WriteLine("response 3 ......");
+
+
+            });
 
 
             app.UseHttpsRedirection();
 
             app.UseAuthentication();
             app.UseAuthorization();
-            app.Use(async (context, next) =>
-            {
-                Console.WriteLine("request before next");
-                await next();
-                Console.WriteLine("response before next");
-
-
-
-            });
-
-            var logger = app.Services.GetRequiredService<ILogger<Program>>();
-            app.Use(async (context, next) =>
-            {
-                logger.LogWarning("Request path: {Path}", context.Request.Path);
-                await next();
-                logger.LogWarning("Response status: {Status}", context.Response.StatusCode);
-            });
-            app.MapControllers();
-
+            
+             
           
 
             app.Run();
