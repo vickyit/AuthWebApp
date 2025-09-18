@@ -1,4 +1,5 @@
 
+using AuthWebApp.Api.FilterNew;
 using AuthWebApp.Api.Middleware;
 using AuthWebApp.Api.Services;
 using AuthWebApp.Data;
@@ -33,8 +34,14 @@ namespace AuthWebApp.Api
 
             builder.Services.AddSingleton<IEmailService, EmailService>();
 
-            builder.Services.AddScoped<IUserLoginService, UserLoginService>();
 
+            builder.Services.AddScoped<IUserLoginService, UserLoginService>();
+          
+            builder.Services.AddScoped<AsyncAuthFilter>();
+            builder.Services.AddScoped<AsyncResourceFilter>();
+            builder.Services.AddScoped<AsyncActionFilter>();
+            builder.Services.AddScoped<AsyncExceptionFilter>();
+            builder.Services.AddScoped<AsyncResultFilter>();
 
             builder.Services.AddSwaggerGen(option =>
             {
@@ -97,40 +104,14 @@ namespace AuthWebApp.Api
             app.UseSwaggerUI();
 
             Console.WriteLine("Printed......");
-
-            app.UseMiddleware<MyMiddleware>();
-
-            app.Use( async( context, request) =>
-            {
-                Console.WriteLine("request 2 ......");
-
-
-                await request(context);
-
-                Console.WriteLine("response 2 ......");
-                
-
-            });
-
-           // app.Run();
-
-            app.Use(async (context, request) =>
-            {
-                Console.WriteLine("request 3 ......");
-                await request(context);
-
-                Console.WriteLine("response 3 ......");
-
-
-            });
-
+            
 
             app.UseHttpsRedirection();
 
             app.UseAuthentication();
             app.UseAuthorization();
-            
-             
+
+            app.MapControllers(); 
           
 
             app.Run();
